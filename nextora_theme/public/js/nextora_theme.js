@@ -1,5 +1,5 @@
 /*
-* Data Value Custom Scripts
+* Nextora Theme Custom Scripts
 */
 
 (function ($) {
@@ -19,17 +19,17 @@
     $(document).ready(function () {
 
         // navbar search
-        $(this).on('click', '.dv-navbar .open-search', function (event) {
+        $(this).on('click', '.nx-navbar .open-search', function (event) {
             event.preventDefault();
-            $('.dv-navbar .dv-nav-search').fadeIn();
-            $('.dv-navbar .dv-nav-search .form-control').trigger('focus');
+            $('.nx-navbar .nx-nav-search').fadeIn();
+            $('.nx-navbar .nx-nav-search .form-control').trigger('focus');
         });
-        $(this).on('click', '.dv-navbar .dv-nav-search .dv-nav-search-close', function (event) {
+        $(this).on('click', '.nx-navbar .nx-nav-search .nx-nav-search-close', function (event) {
             event.preventDefault();
-            $('.dv-navbar .dv-nav-search').fadeOut();
+            $('.nx-navbar .nx-nav-search').fadeOut();
         });
 
-        $(this).on('click', '.dv-navbar .btn-open-mobile-menu', function (event) {
+        $(this).on('click', '.nx-navbar .btn-open-mobile-menu', function (event) {
             event.preventDefault();
             if ($(this).hasClass('show-menu')) {
                 $(this).removeClass('show-menu').find('i').addClass('fa-bars').removeClass('fa-times');
@@ -41,16 +41,16 @@
                 $('.side-mobile-menu').show();
             }
         });
-        // $(this).on('focus', '.dv-navbar .dv-nav-search .form-control', function (event) {
-        //     $('.dv-app-theme').addClass('show-overlay');
-        // }).on('blur', '.dv-navbar .dv-nav-search .form-control', function (event) {
-        //     $('.dv-app-theme').removeClass('show-overlay');
+        // $(this).on('focus', '.nx-navbar .nx-nav-search .form-control', function (event) {
+        //     $('.nx-app-theme').addClass('show-overlay');
+        // }).on('blur', '.nx-navbar .nx-nav-search .form-control', function (event) {
+        //     $('.nx-app-theme').removeClass('show-overlay');
         // });
 
         $(this).on("page-change", function () {
-            $('.dv-app-theme').removeClass('show-overlay');
-            // $('.dv-navbar .dv-nav-search').fadeOut();
-            // $('.dv-navbar .dv-nav-search .form-control').trigger('blur');
+            $('.nx-app-theme').removeClass('show-overlay');
+            // $('.nx-navbar .nx-nav-search').fadeOut();
+            // $('.nx-navbar .nx-nav-search .form-control').trigger('blur');
         });
 
         // tooltip
@@ -63,12 +63,12 @@
             $(this).parent().addClass('active');
         })
         // files icon
-        $(this).on('click', '.dv-navbar .files-icon', function (event) {
+        $(this).on('click', '.nx-navbar .files-icon', function (event) {
             event.preventDefault();
             frappe.set_route("List", "File");
         });
         // files icon
-        $(this).on('click', '.dv-navbar .full-screen-icon', function (event) {
+        $(this).on('click', '.nx-navbar .full-screen-icon', function (event) {
             event.preventDefault();
             $('body').fullscreen();
             if ($.fullscreen.isFullScreen()) {
@@ -85,7 +85,7 @@
             let $this = $(this);
             // $this.siblings(".selected").removeClass("selected");
             let language = $this.data('lang');
-            let selected_flag = $this.find(".dv-lang-flag").attr("class");
+            let selected_flag = $this.find(".nx-lang-flag").attr("class");
             $("#header-navbar-change-lang .dropdown-lang-link").html(`<span class="${selected_flag}"></span> ${language}`);
             frappe.call({
                 method: "nextora_theme.api.change_language",
@@ -163,8 +163,8 @@
         $('.btn-open-modules').removeClass('active').find('i').removeClass().addClass('flaticon-menu');
         $('.modules-menu').fadeOut();
         if (window.innerWidth <= 820) {
-            $('.dv-navbar .dv-nav-search').hide();
-            $('.dv-navbar .btn-open-mobile-menu').removeClass('show-menu').find('i').addClass('fa-bars').removeClass('fa-times');
+            $('.nx-navbar .nx-nav-search').hide();
+            $('.nx-navbar .btn-open-mobile-menu').removeClass('show-menu').find('i').addClass('fa-bars').removeClass('fa-times');
             $('.side-menu').hide();
             $('.side-mobile-menu').hide();
         }
@@ -176,7 +176,7 @@
             return;
 
         let AppLogoVM = new Vue({
-            el: '#datavalue-app-logo',
+            el: '#nextoratheme-app-logo',
             delimiters: ["[[", "]]"],
             data: {
                 logo_path: '',
@@ -186,9 +186,9 @@
             methods: {
                 get_company_logo: function () {
                     const $this = this;
-                    let logo = 'datavalue-new-logo.svg';
+                    let logo = 'nextoratheme-logo.png';
                     if ($('html').attr('data-theme-mode') == 'dark') {
-                        logo = 'datavalue-new-logo-light.svg';
+                        logo = 'nextoratheme-logo-light.svg';
                     }
                     frappe.call({
                         type: 'POST',
@@ -207,9 +207,9 @@
                 }
             },
             async mounted() {
-                let logo = 'datavalue-new-logo.svg';
+                let logo = 'nextoratheme-logo.png';
                 if ($('html').attr('data-theme-mode') == 'dark') {
-                    logo = 'datavalue-new-logo-light.svg';
+                    logo = 'nextoratheme-logo-light.svg';
                 }
                 if (frappe.theme_settings && frappe.theme_settings.theme_logo && frappe.theme_settings.theme_logo.length) {
                     this.logo_path = frappe.theme_settings.theme_logo;
@@ -257,11 +257,11 @@
                 lang_list: {
                     EN: {
                         label: 'EN',
-                        flag: 'dv-lang-flag lang-en'
+                        flag: 'nx-lang-flag lang-en'
                     },
                     AR: {
                         label: 'AR',
-                        flag: 'dv-lang-flag lang-ar'
+                        flag: 'nx-lang-flag lang-ar'
                     }
                 },
                 active_lang: 'EN'

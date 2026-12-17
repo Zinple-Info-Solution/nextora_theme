@@ -265,7 +265,7 @@ body.frappe-rtl .page-head .page-actions .dropdown-menu {
 }
 
 // ---- Dark theme -----------------------------------------------------------
-body.dv-dark-style .page-head .page-actions .dropdown-menu,
+body.nx-dark-style .page-head .page-actions .dropdown-menu,
 html[data-theme="dark"] .page-head .page-actions .dropdown-menu {
   background: var(--nx-surface, #111827) !important;
   border-color: rgba(255, 255, 255, .08) !important;

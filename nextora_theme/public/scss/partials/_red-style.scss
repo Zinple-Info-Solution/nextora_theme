@@ -1,4 +1,4 @@
-body.dv-Red-style {
+body.nx-Red-style {
 
   .side-menu .side-menu-items > ul.dropdown-list > li > a {
     background: #f8f8f873;
@@ -103,15 +103,15 @@ body.dv-Red-style {
     border-color: $red_color_style !important;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dropdown-user > a .dv-user-info span.user-name {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-user > a .nx-user-info span.user-name {
     color: $red_color_style;
   }
 
-  .dv-navbar .dv-nav-left .btn-open-modules {
+  .nx-navbar .nx-nav-left .btn-open-modules {
     color: $red_color_style_hover;
   }
 
-  .dv-navbar .dv-nav-left .btn-open-modules:hover {
+  .nx-navbar .nx-nav-left .btn-open-modules:hover {
     color: $red_color_style;
   }
 
@@ -119,31 +119,31 @@ body.dv-Red-style {
     color: $red_color_style;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item:hover, .dv-navbar .dv-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item:focus {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item:hover, .nx-navbar .nx-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item:focus {
     color: $red_color_style $imp;
     background-color: #eeeeee;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item.active, .dv-navbar .dv-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item:active {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item.active, .nx-navbar .nx-nav-right > ul > li.dropdown-user .dropdown-menu .dropdown-item:active {
     color: #ffffff !important;
     background-color: $red_color_style;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:hover, .dv-navbar .dv-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:focus {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:hover, .nx-navbar .nx-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:focus {
     color: $red_color_style $imp;
     background-color: #eeeeee;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item.active, .dv-navbar .dv-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:active {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item.active, .nx-navbar .nx-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:active {
     color: #ffffff !important;
     background-color: $red_color_style;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dropdown-full-screen > button:hover, .dv-navbar .dv-nav-right > ul > li.dropdown-files > button:hover, .dv-navbar .dv-nav-right > ul > li.dropdown-search > button:hover {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-full-screen > button:hover, .nx-navbar .nx-nav-right > ul > li.dropdown-files > button:hover, .nx-navbar .nx-nav-right > ul > li.dropdown-search > button:hover {
     color: $red_color_style !important;
   }
 
-  .dv-navbar .dv-nav-right > ul > li.dv-dropdown-notifications > a:hover {
+  .nx-navbar .nx-nav-right > ul > li.nx-dropdown-notifications > a:hover {
     color: $red_color_style !important;
   }
 
@@ -188,7 +188,7 @@ body.dv-Red-style {
     }
   }
 
-  &.dv-dark-style {
+  &.nx-dark-style {
     .btn-primary-light {
       color: #ffffff;
       background-color: $red_color_style;
@@ -227,7 +227,7 @@ body.dv-Red-style {
       color: #ffffff;
     }
 
-    .dv-navbar .dv-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:hover, .dv-navbar .dv-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:focus {
+    .nx-navbar .nx-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:hover, .nx-navbar .nx-nav-right > ul > li.dropdown-language .dropdown-menu .dropdown-item:focus {
       background-color: #2b3138;
     }
 

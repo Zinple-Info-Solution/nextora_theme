@@ -1,0 +1,183 @@
+// ============================================================
+// Nextora Type System
+// ------------------------------------------------------------
+// Three roles, no decoration:
+//   UI / body   -> Inter              (huge x-height, built for 12-14px UI)
+//   Arabic / RTL-> IBM Plex Sans Arabic (structurally pairs with Inter)
+//   Data / code -> JetBrains Mono     (IDs, codes, <code>, report keys)
+//
+// The one thing that matters most in an ERP: MONEY MUST LINE UP.
+// Every numeric surface below gets `tabular-nums` so digits share a
+// fixed advance width and columns of figures align vertically.
+//
+// Import order: after all core partials, before _nextora-ui and _rtl.
+// ============================================================
+
+:root {
+  --nxt-font-ui: "Inter", "IBM Plex Sans Arabic", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --nxt-font-arabic: "IBM Plex Sans Arabic", "Cairo", "Tajawal", "Segoe UI",
+    Tahoma, sans-serif;
+  --nxt-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, monospace;
+
+  // Type scale — modest steps. An ERP is read, not admired.
+  --nxt-fs-micro: 11px;
+  --nxt-fs-sm: 12px;
+  --nxt-fs-base: 13.5px;
+  --nxt-fs-md: 15px;
+  --nxt-fs-lg: 18px;
+  --nxt-fs-xl: 22px;
+
+  --nxt-tracking-tight: -0.011em;
+  --nxt-tracking-caps: 0.055em;
+}
+
+// ---------- Base ----------
+// `html body` matches the inline <style> block in app.html, so this needs
+// the same specificity plus source-order to take effect when the user has
+// not picked a font in Theme Settings.
+html body {
+  font-family: var(--nxt-font-ui);
+  font-feature-settings: "cv05" 1, "ss01" 1; // single-storey l, curved r
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: var(--nxt-tracking-tight);
+}
+
+// Headings tighten as they grow — keeps large titles from looking loose.
+h1, h2, h3,
+.page-title .title-text,
+.title-area .title-text {
+  letter-spacing: -0.021em;
+  font-weight: 650;
+}
+
+h4, h5, h6,
+.section-head,
+.widget .widget-head .widget-label .widget-title {
+  letter-spacing: -0.008em;
+  font-weight: 600;
+}
+
+// ---------- Eyebrow / label register ----------
+// Column headers and field labels are signposts, not content: smaller,
+// tracked out, quieter. This is what separates a dense screen that reads
+// as organised from one that reads as cluttered.
+.list-row-head .list-row-col,
+.grid-heading-row,
+.report-wrapper .dt-header,
+.control-label,
+.form-section .section-head {
+  letter-spacing: var(--nxt-tracking-caps);
+  text-transform: uppercase;
+  font-size: var(--nxt-fs-micro);
+  font-weight: 600;
+}
+
+// Field labels stay sentence-case — uppercasing them hurts scanning
+// when labels are long ("Supplier Invoice No" reads worse in caps).
+.control-label {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: var(--nxt-fs-sm);
+}
+
+// ---------- Numerals: the ERP-critical part ----------
+// Anything that holds a figure gets fixed-width digits and slashed zero.
+.list-row-col[data-fieldtype="Currency"],
+.list-row-col[data-fieldtype="Float"],
+.list-row-col[data-fieldtype="Int"],
+.list-row-col[data-fieldtype="Percent"],
+.grid-static-col[data-fieldtype="Currency"],
+.grid-static-col[data-fieldtype="Float"],
+.grid-static-col[data-fieldtype="Int"],
+.grid-static-col[data-fieldtype="Percent"],
+input[data-fieldtype="Currency"],
+input[data-fieldtype="Float"],
+input[data-fieldtype="Int"],
+input[data-fieldtype="Percent"],
+.dt-cell--col-1 .dt-cell__content,
+.number-widget-box .widget-content .number,
+.report-summary .summary-value,
+.total-row,
+.currency,
+.nxt-num {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+// Money and counts belong on the right edge so magnitudes stack.
+.list-row-col[data-fieldtype="Currency"],
+.list-row-col[data-fieldtype="Float"],
+.list-row-col[data-fieldtype="Int"],
+.list-row-col[data-fieldtype="Percent"] {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+// Whole-page tabular figures for reports and print — a report is a grid
+// of numbers first and text second.
+.report-wrapper,
+.datatable,
+.print-format {
+  font-variant-numeric: tabular-nums;
+}
+
+// ---------- Identifiers ----------
+// Document names, series and codes are strings to be compared character by
+// character, not read as prose. Mono makes an O/0 or I/1 swap visible.
+.list-subject .level-item.bold a,
+.list-row-col .indicator-pill + span,
+.data-pill,
+.awesomplete li .link-title,
+code, kbd, pre, samp,
+.control-value.like-disabled-input[data-fieldtype="Code"] {
+  font-family: var(--nxt-font-mono);
+  font-size: 0.94em;
+  letter-spacing: 0;
+}
+
+// ---------- RTL / Arabic ----------
+// Overrides _polish's Tajawal stack. IBM Plex Sans Arabic shares Inter's
+// vertical proportions, so a bilingual screen doesn't jump between scripts.
+body.frappe-rtl,
+html[lang="ar"] body {
+  font-family: var(--nxt-font-arabic) !important;
+  letter-spacing: 0 !important;
+
+  h1, h2, h3, h4, h5, h6,
+  .page-title .title-text,
+  .sidebar-item-label,
+  .ellipsis,
+  .widget .widget-head .widget-label .widget-title,
+  .btn,
+  .control-label,
+  .list-row-col {
+    font-family: var(--nxt-font-arabic) !important;
+    letter-spacing: 0 !important;
+  }
+
+  // Arabic has no uppercase; tracking-out caps rules would mangle it.
+  .list-row-head .list-row-col,
+  .grid-heading-row,
+  .form-section .section-head {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: var(--nxt-fs-sm);
+  }
+
+  // Numbers, codes and identifiers stay left-to-right inside RTL text.
+  .list-row-col[data-fieldtype="Currency"],
+  .list-row-col[data-fieldtype="Float"],
+  .list-row-col[data-fieldtype="Int"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  .list-id,
+  code, pre, kbd {
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+}

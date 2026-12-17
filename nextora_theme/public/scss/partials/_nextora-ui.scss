@@ -1,0 +1,847 @@
+// ============================================================
+// Nextora UI — the finishing layer
+// ------------------------------------------------------------
+// Palette is taken from Nextora's own sign-in page (the blue ladder
+// #0C447C -> #185FA5 -> #378ADD -> #85B7EB -> #B5D4F4 -> #E6F1FB) so the
+// desk and the front door finally look like the same product.
+//
+// The chrome stays neutral on purpose. Theme Settings lets each site pick
+// an accent (Blue/Green/Red/...) which drives --primary, so hard-coding a
+// second brand hue here would fight the user's own choice. One accent,
+// used sparingly, is what makes a dense screen read as expensive.
+//
+// SIGNATURE: a 3px accent rail marks "you are here" — on the active
+// sidebar item, the hovered list row, the open form section, the active
+// workspace tab. One device, repeated everywhere, instead of four
+// different highlight treatments.
+//
+// GEOMETRY IS FROZEN. Navbar 60px, sidebar 340px / 80px collapsed and
+// content offset 74px are hard-coded in the Vue bundle and in JS. This
+// file changes surface, weight and rhythm — never those numbers.
+//
+// Import order: after _nextora-type, before _rtl.
+// ============================================================
+
+:root {
+  // Nextora blue ladder
+  --nxt-navy-900: #0c447c;
+  --nxt-navy-700: #185fa5;
+  --nxt-navy-500: #378add;
+  --nxt-navy-300: #85b7eb;
+  --nxt-navy-200: #b5d4f4;
+  --nxt-navy-050: #e6f1fb;
+
+  // Cool neutral scale, mixed toward the navy so greys never look muddy
+  --nxt-ink: #16222e;
+  --nxt-ink-2: #44566b;
+  --nxt-ink-3: #7e8fa1;
+  --nxt-line: #e3e9ef;
+  --nxt-line-soft: #eef2f6;
+  --nxt-surface: #ffffff;
+  --nxt-surface-2: #f7f9fb;
+  --nxt-canvas: #f4f7fa;
+
+  // Elevation: two steps only. More than two and nothing feels grounded.
+  --nxt-sh-1: 0 1px 2px rgba(16, 34, 51, 0.05),
+    0 1px 3px rgba(16, 34, 51, 0.04);
+  --nxt-sh-2: 0 4px 12px rgba(16, 34, 51, 0.07),
+    0 12px 28px rgba(16, 34, 51, 0.07);
+
+  --nxt-r-sm: 6px;
+  --nxt-r: 9px;
+  --nxt-r-lg: 13px;
+  --nxt-rail: 3px;
+
+  --nxt-ease: cubic-bezier(0.2, 0, 0, 1);
+  --nxt-fast: 0.15s;
+  --nxt-slow: 0.24s;
+
+  --nxt-row-h: 42px; // comfortable
+}
+
+body.nx-dark-style,
+html[data-theme="dark"] body {
+  --nxt-ink: #e7edf3;
+  --nxt-ink-2: #a8b6c4;
+  --nxt-ink-3: #7a8896;
+  --nxt-line: #26313d;
+  --nxt-line-soft: #1e2833;
+  --nxt-surface: #151d26;
+  --nxt-surface-2: #111820;
+  --nxt-canvas: #0d141b;
+  --nxt-navy-050: rgba(55, 138, 221, 0.13);
+  --nxt-sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --nxt-sh-2: 0 6px 16px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+// ============================================================
+// 1. Quiet the previous layer
+// ------------------------------------------------------------
+// _futuristic.scss added an aurora wash, gradient-filled numbers and a
+// shimmer sweep on primary buttons. Those are the three things that stop
+// this reading as business software: a gradient-clipped figure at weight
+// 800 is genuinely harder to read, and a shimmering Submit button is
+// movement with no meaning. Neutralised here rather than deleted, so the
+// original file stays intact and reversible.
+// ============================================================
+
+.nx-app-theme .nx-app-content::before {
+  // One flat wash instead of three coloured radials.
+  background: linear-gradient(
+    180deg,
+    rgba(12, 68, 124, 0.028),
+    transparent 380px
+  ) !important;
+}
+
+.number-widget-box .widget-content .number {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--nxt-ink) !important;
+  font-weight: 660 !important;
+  letter-spacing: -0.022em;
+}
+
+.page-title .title-text,
+.title-area .title-text {
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  color: var(--nxt-ink);
+}
+
+.btn-primary::after {
+  content: none !important; // kill the shimmer sweep
+}
+
+.btn-primary:hover {
+  transform: none !important; // buttons in a form shouldn't move
+}
+
+// Avatar rings were doing decoration work; one hairline is enough.
+.avatar-frame,
+.avatar .avatar-frame {
+  box-shadow: 0 0 0 1px var(--nxt-line) !important;
+}
+
+// ============================================================
+// 2. Canvas
+// ============================================================
+
+html body {
+  background-color: var(--nxt-canvas);
+  color: var(--nxt-ink);
+}
+
+.nx-app-theme {
+  background: var(--nxt-canvas);
+}
+
+::selection {
+  background: var(--nxt-navy-200);
+  color: var(--nxt-navy-900);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--nxt-navy-200) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--nxt-navy-200) !important;
+  border: 3px solid transparent;
+  background-clip: content-box !important;
+  border-radius: 10px;
+
+  &:hover {
+    background: var(--nxt-navy-300) !important;
+    background-clip: content-box !important;
+  }
+}
+
+// Keyboard focus must always be visible — accountants tab through forms.
+:focus-visible {
+  outline: 2px solid var(--nxt-navy-500);
+  outline-offset: 2px;
+  border-radius: var(--nxt-r-sm);
+}
+
+// ============================================================
+// 3. Navbar
+// ------------------------------------------------------------
+// Solid surface, not glass. Frosted chrome over a scrolling table of
+// numbers smears the numbers as they pass underneath.
+// ============================================================
+
+.nx-navbar {
+  background: var(--nxt-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid var(--nxt-line);
+  box-shadow: none;
+
+  .nx-nav-left {
+    .btn-open-modules,
+    .btn-open-mobile-menu {
+      color: var(--nxt-ink-2);
+      border-radius: var(--nxt-r-sm);
+      transition: background-color var(--nxt-fast) var(--nxt-ease),
+        color var(--nxt-fast) var(--nxt-ease);
+
+      &:hover {
+        background: var(--nxt-navy-050);
+        color: var(--nxt-navy-700);
+      }
+    }
+
+    .navbar-breadcrumbs .navbar-nav > li > a {
+      font-size: 13px !important;
+      font-weight: 550;
+      color: var(--nxt-ink-2);
+      transition: color var(--nxt-fast) var(--nxt-ease);
+
+      &:hover {
+        color: var(--nxt-navy-700);
+      }
+    }
+
+    // Last crumb is where you are: darker, not a link colour.
+    .navbar-breadcrumbs .navbar-nav > li:last-child > a {
+      color: var(--nxt-ink);
+      font-weight: 620;
+    }
+  }
+
+  // Icon buttons share one hit target and one hover pill.
+  .nx-nav-right > ul > li {
+    &.nx-dropdown-notifications > a,
+    &.dropdown-full-screen > button,
+    &.dropdown-files > button,
+    &.dropdown-search > button,
+    &.nxt-icon-action > button {
+      width: 34px !important;
+      height: 34px !important;
+      line-height: 34px !important;
+      font-size: 17px !important;
+      border-radius: var(--nxt-r-sm);
+      color: var(--nxt-ink-2) !important;
+      transition: background-color var(--nxt-fast) var(--nxt-ease),
+        color var(--nxt-fast) var(--nxt-ease);
+
+      &:hover {
+        background: var(--nxt-navy-050);
+        color: var(--nxt-navy-700) !important;
+      }
+    }
+
+    &.dropdown-user > a {
+      border-radius: var(--nxt-r);
+      padding: 3px 8px 3px 5px;
+      transition: background-color var(--nxt-fast) var(--nxt-ease);
+
+      &:hover {
+        background: var(--nxt-surface-2);
+      }
+
+      .nx-user-info span.user-name {
+        color: var(--nxt-ink) !important;
+        font-size: 13px !important;
+        font-weight: 620;
+      }
+
+      .nx-user-info span.user-status {
+        color: var(--nxt-ink-3);
+        font-size: 11px;
+        letter-spacing: 0.02em;
+      }
+    }
+  }
+
+  // Search reads as a command bar, not a text input.
+  .nx-nav-search {
+    .form-control {
+      background: var(--nxt-surface-2);
+      border: 1px solid var(--nxt-line);
+      border-radius: var(--nxt-r);
+      height: 36px;
+      padding-inline-start: 34px;
+      padding-inline-end: 52px;
+      color: var(--nxt-ink);
+      transition: border-color var(--nxt-fast) var(--nxt-ease),
+        box-shadow var(--nxt-fast) var(--nxt-ease),
+        background-color var(--nxt-fast) var(--nxt-ease);
+
+      &::placeholder {
+        color: var(--nxt-ink-3);
+      }
+
+      &:focus {
+        background: var(--nxt-surface);
+        border-color: var(--nxt-navy-500);
+        box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.16);
+      }
+    }
+
+    .search-icon {
+      color: var(--nxt-ink-3);
+      inset-inline-start: 13px;
+    }
+  }
+
+  // Keyboard hint chip, injected by nextora_theme.enhance.js
+  .nxt-kbd-hint {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--nxt-font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 4px 6px;
+    color: var(--nxt-ink-3);
+    background: var(--nxt-surface);
+    border: 1px solid var(--nxt-line);
+    border-radius: 5px;
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+// Unread notifications need a count you can see from across a desk.
+.nx-navbar .nx-dropdown-notifications .notifications-unseen::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e5484d;
+  box-shadow: 0 0 0 2px var(--nxt-surface);
+}
+
+// ============================================================
+// 4. Side menu — the signature rail
+// ============================================================
+
+.side-menu {
+  background: var(--nxt-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-inline-end: 1px solid var(--nxt-line);
+  box-shadow: none;
+
+  .side-menu-icons {
+    border-inline-end: 1px solid var(--nxt-line-soft);
+    background: var(--nxt-surface-2);
+
+    > ul > li {
+      > a {
+        color: var(--nxt-ink-2);
+        border-radius: var(--nxt-r);
+        transition: background-color var(--nxt-fast) var(--nxt-ease),
+          color var(--nxt-fast) var(--nxt-ease);
+
+        &:hover {
+          background: var(--nxt-navy-050) !important;
+          border-color: transparent !important;
+          color: var(--nxt-navy-700);
+        }
+      }
+
+      &.active > a {
+        background: var(--nxt-navy-050) !important;
+        color: var(--nxt-navy-700) !important;
+        box-shadow: inset 0 0 0 1px var(--nxt-navy-200) !important;
+      }
+    }
+  }
+
+  // Module header above the item list
+  .side-menu-items .navigation-divider {
+    .navigation-divider-module-name {
+      color: var(--nxt-ink);
+      font-weight: 660;
+      letter-spacing: -0.012em;
+    }
+
+    .sub-menu-icon i {
+      color: var(--nxt-navy-500);
+    }
+  }
+
+  .side-menu-search .form-control {
+    background: var(--nxt-surface-2);
+    border: 1px solid var(--nxt-line);
+    border-radius: var(--nxt-r-sm);
+
+    &:focus {
+      background: var(--nxt-surface);
+      border-color: var(--nxt-navy-500);
+      box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.14);
+    }
+  }
+
+  // Group headers (the collapsible parents) are labels, not links.
+  .side-menu-items > ul.dropdown-list > li > a {
+    color: var(--nxt-ink-3);
+    font-size: var(--nxt-fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--nxt-tracking-caps);
+    font-weight: 620;
+  }
+
+  // Leaf links carry the rail.
+  .side-menu-items ul.desktop-list-menu > li > a,
+  .side-menu-items ul.links-list > li > a,
+  .side-menu-items ul.shortcuts-list > li > a,
+  .modules-menu .modules-menu-list a {
+    position: relative;
+    color: var(--nxt-ink-2);
+    border-radius: var(--nxt-r-sm);
+    transition: background-color var(--nxt-fast) var(--nxt-ease),
+      color var(--nxt-fast) var(--nxt-ease);
+    transform: none !important; // _polish slid these sideways on hover
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 20%;
+      bottom: 20%;
+      width: var(--nxt-rail);
+      border-radius: 0 var(--nxt-rail) var(--nxt-rail) 0;
+      background: var(--primary, var(--nxt-navy-500));
+      opacity: 0;
+      transition: opacity var(--nxt-fast) var(--nxt-ease);
+    }
+
+    &:hover {
+      background: var(--nxt-navy-050) !important;
+      color: var(--nxt-navy-700);
+
+      &::before {
+        opacity: 0.45;
+      }
+    }
+
+    &.active {
+      background: var(--nxt-navy-050) !important;
+      color: var(--nxt-navy-900);
+      font-weight: 620;
+
+      &::before {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+body.frappe-rtl .side-menu {
+  .side-menu-items ul.desktop-list-menu > li > a,
+  .side-menu-items ul.links-list > li > a,
+  .modules-menu .modules-menu-list a {
+    &::before {
+      border-radius: var(--nxt-rail) 0 0 var(--nxt-rail);
+    }
+
+    &:hover {
+      transform: none !important;
+    }
+  }
+}
+
+// Collapsed rail: the panel is gone, so the rail sits on the page and
+// needs a surface. Not on the coloured rail — painting it white there
+// left its white labels and active icon invisible.
+body.hide-main-menu:not(.layout-menu-color-style) .side-menu .side-menu-icons {
+  border-inline-end: none;
+  background: var(--nxt-surface);
+}
+
+// ============================================================
+// 5. List view — where ERP users actually live
+// ============================================================
+
+.list-row-head {
+  background: var(--nxt-surface-2) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid var(--nxt-line) !important;
+  color: var(--nxt-ink-3);
+  border-radius: var(--nxt-r) var(--nxt-r) 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 3; // above rows, below the fixed navbar (280)
+}
+
+.list-row-container {
+  border-bottom: 1px solid var(--nxt-line-soft);
+
+  // Zebra banding. Scanning a 40-column purchase register without it means
+  // losing your place mid-row.
+  &:nth-child(even) {
+    background: var(--nxt-surface-2);
+  }
+
+  &:hover {
+    background: var(--nxt-navy-050) !important;
+    box-shadow: inset var(--nxt-rail) 0 0 var(--primary, var(--nxt-navy-500));
+  }
+}
+
+body.frappe-rtl .list-row-container:hover {
+  box-shadow: inset calc(-1 * var(--nxt-rail)) 0 0
+    var(--primary, var(--nxt-navy-500));
+}
+
+.list-row:not(.list-row-head):hover {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+// Selected rows must beat the zebra and the hover tint.
+.list-row-container.level.list-row-checked,
+.list-row-container:has(.list-row-checkbox:checked) {
+  background: var(--nxt-navy-050) !important;
+  box-shadow: inset var(--nxt-rail) 0 0 var(--primary, var(--nxt-navy-500));
+}
+
+.list-row-col .indicator-pill,
+.indicator-pill {
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--nxt-fs-micro);
+  letter-spacing: 0.015em;
+  padding: 3px 9px;
+}
+
+// ============================================================
+// 6. Density
+// ------------------------------------------------------------
+// Toggled from the navbar; persisted in localStorage by the enhance
+// script. Compact fits roughly a third more rows on a 1080p screen.
+// ============================================================
+
+body.nxt-density-compact {
+  .list-row {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    min-height: 34px !important;
+    font-size: var(--nxt-fs-sm);
+  }
+
+  .list-row-head {
+    min-height: 32px !important;
+  }
+
+  .grid-row .row-index,
+  .grid-static-col {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+
+  .frappe-control {
+    margin-bottom: 8px !important;
+  }
+
+  .form-section {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .widget {
+    padding: 12px !important;
+  }
+}
+
+// ============================================================
+// 7. Forms, grids, controls
+// ============================================================
+
+.form-control,
+.frappe-control input,
+.frappe-control select,
+.frappe-control textarea,
+input.input-with-feedback {
+  border-radius: var(--nxt-r-sm) !important;
+  border-color: var(--nxt-line);
+  color: var(--nxt-ink);
+  transition: border-color var(--nxt-fast) var(--nxt-ease),
+    box-shadow var(--nxt-fast) var(--nxt-ease);
+
+  &:hover:not(:focus):not([disabled]) {
+    border-color: var(--nxt-navy-300);
+  }
+
+  &:focus {
+    border-color: var(--nxt-navy-500) !important;
+    box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.16) !important;
+  }
+}
+
+// Required-but-empty fields get a warm edge instead of only turning the
+// label red — the eye finds the input, which is what you have to fix.
+.frappe-control.has-error input,
+.frappe-control .form-control.has-error,
+input.input-with-feedback.bold[data-reqd="1"]:placeholder-shown {
+  border-inline-start: 2px solid #e5a13a;
+}
+
+.form-section {
+  border-radius: var(--nxt-r);
+
+  .section-head {
+    color: var(--nxt-ink-3);
+
+    // The rail again: an open section is marked the same way as an active
+    // menu item, so the vocabulary stays consistent.
+    &::before {
+      width: var(--nxt-rail) !important;
+      height: 13px !important;
+      border-radius: 2px !important;
+      background: var(--primary, var(--nxt-navy-500)) !important;
+      vertical-align: -1px !important;
+    }
+  }
+}
+
+.form-tabs-list .form-tabs .nav-item .nav-link {
+  color: var(--nxt-ink-2);
+  font-weight: 580;
+
+  &::after {
+    background: var(--primary, var(--nxt-navy-500)) !important;
+    height: 2px !important;
+  }
+
+  &.active {
+    color: var(--nxt-navy-900);
+    font-weight: 640;
+  }
+}
+
+.grid-heading-row {
+  background: var(--nxt-surface-2) !important;
+  color: var(--nxt-ink-3);
+  border-bottom: 1px solid var(--nxt-line);
+}
+
+.grid-row:hover {
+  background: var(--nxt-navy-050) !important;
+}
+
+.btn {
+  border-radius: var(--nxt-r-sm) !important;
+  font-weight: 570;
+  letter-spacing: 0.002em;
+}
+
+.btn-default,
+.btn-secondary {
+  background: var(--nxt-surface);
+  border: 1px solid var(--nxt-line);
+  color: var(--nxt-ink);
+  box-shadow: none !important;
+
+  &:hover {
+    background: var(--nxt-surface-2);
+    border-color: var(--nxt-navy-300);
+    transform: none !important;
+  }
+}
+
+.btn-primary,
+.btn.btn-primary {
+  background: var(--primary, var(--nxt-navy-700)) !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--nxt-sh-1) !important;
+
+  &:hover,
+  &:focus {
+    background: var(--primary-hover, var(--nxt-navy-900)) !important;
+    box-shadow: var(--nxt-sh-1) !important;
+  }
+}
+
+// ============================================================
+// 8. Cards, widgets, dropdowns, modals
+// ============================================================
+
+.widget,
+.frappe-card,
+.dashboard-widget-box,
+.number-widget-box,
+.links-widget-box,
+.shortcut-widget-box,
+.form-dashboard-section {
+  border-radius: var(--nxt-r-lg) !important;
+  background: var(--nxt-surface);
+  border: 1px solid var(--nxt-line) !important;
+  box-shadow: var(--nxt-sh-1) !important;
+  transition: box-shadow var(--nxt-slow) var(--nxt-ease),
+    border-color var(--nxt-slow) var(--nxt-ease);
+
+  &:hover {
+    transform: none !important; // cards lifting under the cursor is noise
+    box-shadow: var(--nxt-sh-2) !important;
+    border-color: var(--nxt-navy-200) !important;
+  }
+}
+
+.Workspaces-Home-Component .workspace-tabs > ul > li {
+  > a {
+    border-radius: var(--nxt-r-sm);
+    font-weight: 570;
+    color: var(--nxt-ink-2);
+  }
+
+  &.active > a {
+    box-shadow: none !important;
+    background: var(--nxt-navy-050);
+    color: var(--nxt-navy-900);
+    font-weight: 640;
+  }
+}
+
+.dropdown-menu {
+  background: var(--nxt-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--nxt-line) !important;
+  border-radius: var(--nxt-r) !important;
+  box-shadow: var(--nxt-sh-2) !important;
+  padding: 5px !important;
+
+  .dropdown-item {
+    border-radius: var(--nxt-r-sm);
+    color: var(--nxt-ink);
+    font-size: var(--nxt-fs-base);
+
+    &:hover {
+      background: var(--nxt-navy-050) !important;
+      color: var(--nxt-navy-900);
+    }
+  }
+
+  .dropdown-divider {
+    border-color: var(--nxt-line-soft);
+  }
+}
+
+.modal-content {
+  border-radius: var(--nxt-r-lg) !important;
+  border: 1px solid var(--nxt-line) !important;
+  box-shadow: var(--nxt-sh-2) !important;
+  background: var(--nxt-surface);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--nxt-line-soft) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--nxt-line-soft);
+  background: var(--nxt-surface-2);
+}
+
+// ============================================================
+// 9. Back-to-top
+// ------------------------------------------------------------
+// Item tables in a construction PO run to hundreds of rows; getting back
+// to the Save button shouldn't need a scroll marathon.
+// ============================================================
+
+.nxt-to-top {
+  position: fixed;
+  inset-block-end: 26px;
+  inset-inline-end: 26px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--nxt-line);
+  border-radius: 50%;
+  background: var(--nxt-surface);
+  color: var(--nxt-ink-2);
+  box-shadow: var(--nxt-sh-2);
+  cursor: pointer;
+  z-index: 240;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity var(--nxt-slow) var(--nxt-ease),
+    transform var(--nxt-slow) var(--nxt-ease), visibility var(--nxt-slow);
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  &:hover {
+    color: var(--nxt-navy-700);
+    border-color: var(--nxt-navy-300);
+  }
+}
+
+// ============================================================
+// 10. Print
+// ------------------------------------------------------------
+// Invoices, POs and payslips get printed constantly. Strip the desk.
+// ============================================================
+
+@media print {
+  .nx-navbar,
+  .nx-navbar-overlay,
+  .side-menu,
+  .side-mobile-menu,
+  .nxt-to-top,
+  .page-head .page-actions,
+  .layout-side-section,
+  .app-footer {
+    display: none !important;
+  }
+
+  .nx-app-theme .nx-app-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .nx-app-theme .nx-app-content::before {
+    background: none !important;
+  }
+
+  .widget,
+  .frappe-card,
+  .modal-content {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+
+  .list-row-container:nth-child(even) {
+    background: transparent !important;
+  }
+}
+
+// ============================================================
+// 11. Motion
+// ============================================================
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

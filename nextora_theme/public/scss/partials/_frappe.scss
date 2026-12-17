@@ -190,23 +190,23 @@ button.btn.btn-default.btn-primary {
 
 .alert.desk-alert {
 
-  .dv-alert-icon {
+  .nx-alert-icon {
     margin: 0px;
   }
 
-  &.dv-alert-success, &.dv-alert-green {
+  &.nx-alert-success, &.nx-alert-green {
     border: 1px solid var(--success);
   }
 
-  &.dv-alert-info, &.dv-alert-blue {
+  &.nx-alert-info, &.nx-alert-blue {
     border: 1px solid var(--info);
   }
 
-  &.dv-alert-error, &.dv-alert-red {
+  &.nx-alert-error, &.nx-alert-red {
     border: 1px solid var(--danger);
   }
 
-  &.dv-alert-warning, &.dv-alert-orange, &.dv-alert-yellow {
+  &.nx-alert-warning, &.nx-alert-orange, &.nx-alert-yellow {
     border: 1px solid var(--orange);
   }
 }
@@ -475,7 +475,7 @@ button.btn.btn-default.btn-primary {
   //}
 }
 
-body.dv-theme-dark {
+body.nx-theme-dark {
   background-color: var(--gray-900);
 }
 

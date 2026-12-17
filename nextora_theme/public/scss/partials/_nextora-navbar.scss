@@ -1,0 +1,575 @@
+// ============================================================
+// Nextora Navbar — alignment, inside the existing layout
+// ------------------------------------------------------------
+// THE LAYOUT IS FLOAT-BASED AND STAYS THAT WAY.
+//
+// The real markup is:
+//
+//   .nx-navbar > .container-fluid
+//        |-- .nx-nav-left          float: left
+//        |-- .nx-nav-right         float: right
+//        \-- form.nx-nav-search    float: right   (AFTER the right cluster)
+//
+// The search form is a later sibling that floats right, which is what
+// parks it to the left of the icon cluster. Take the float off any of the
+// three and they become full-width blocks that stack vertically: the icon
+// cluster jumps to the left margin and the search box drops out of the bar
+// entirely. An earlier revision of this file did exactly that.
+//
+// So nothing here changes the display or float of .nx-navbar,
+// .container-fluid, .nx-nav-left, .nx-nav-right or .nx-nav-search. Every
+// rule below works *inside* those boxes.
+//
+// The two things actually being fixed:
+//
+//   1. The injected controls are real <button> elements and nothing reset
+//      their native chrome, so the browser drew its own border and fill
+//      around each one — the row of boxes.
+//
+//   2. _header.scss centres each item with its own hand-picked
+//      `margin-top` on a differently sized box:
+//        .nx-nav-right > ul > li      margin: 3px 0 0 10px
+//        notifications   10px  /  30px box  /  21px glyph
+//        fullscreen      10px  /  30px box  /  19px glyph
+//        language        10px  /  auto box  /  16px glyph
+//      Three baselines, three optical sizes, so anything added sits wrong.
+//      The <ul> becomes the flex line instead and items centre themselves.
+//      That <ul> lives inside the floated .nx-nav-right and shrink-wraps
+//      its content, so making it flex changes no outer geometry.
+//      `row-reverse` reproduces the float:right order — no markup moves.
+//
+// Import order: last of the Nextora partials, before _rtl.
+// ============================================================
+
+$nxt-nav-h: 60px;
+$nxt-btn: 36px;
+
+// ============================================================
+// 0. The wrapper does the columns
+// ------------------------------------------------------------
+// Floats can't shrink, so three fixed-width floats in a bar narrower than
+// their sum will drop the last one — the search form — onto a second line
+// and out of the 60px strip. Budgeting the widths by hand with media
+// queries works only until a breadcrumb or a company name runs long.
+//
+// The fix is to flex the *wrapper*, not the children. .container-fluid is
+// the only element between .nx-navbar and the three columns and holds
+// nothing else, so it is safe to own.
+//
+// The children keep their `float` declarations. A flex container ignores
+// float on its items, so in the normal case order/flex below decide the
+// layout — but if this rule ever fails to apply (an older bundle without
+// .container-fluid, a cached stylesheet), the original float layout is
+// still intact underneath and the bar degrades to exactly what it was.
+// That is why nothing here sets `float: none` on the three columns.
+// ============================================================
+
+.nx-navbar > .container-fluid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: $nxt-nav-h;
+  flex-wrap: nowrap;
+
+  > .nx-nav-left {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0; // lets the breadcrumbs ellipsize instead of pushing
+    margin: 0;
+    height: 46px;
+  }
+
+  // Visually second, third in the DOM.
+  > .nx-nav-search {
+    order: 2;
+    flex: 0 1 310px;
+    min-width: 140px;
+    margin: 0;
+  }
+
+  > .nx-nav-right {
+    order: 3;
+    flex: 0 0 auto;
+    margin: 0;
+    margin-inline-start: auto; // keeps the cluster pinned to the edge
+  }
+}
+
+.nx-navbar {
+  // ==========================================================
+  // 1. Right cluster — one flex line, one baseline
+  // ==========================================================
+
+  .nx-nav-right > ul {
+    display: flex;
+    flex-direction: row-reverse; // matches the old float:right order
+    align-items: center;
+    height: $nxt-nav-h;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+
+    > li {
+      float: none !important; // inside the flex line only
+      margin: 0 !important; // was 3px 0 0 10px
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+  }
+
+  // ---- One button for every icon control -------------------
+  // Covers the native <a> controls and the injected <button> ones, so the
+  // bell, flag, fullscreen, files and the theme's own toggles all resolve
+  // to the same 36px box on the same centre line.
+
+  .nx-nav-right > ul > li {
+    &.nx-dropdown-notifications > a,
+    &.dropdown-full-screen > button,
+    &.dropdown-files > button,
+    &.dropdown-search > button,
+    &.dropdown-language > a.dropdown-lang-link,
+    &.nxt-icon-action > button {
+      // Native button chrome — the reason each control looked boxed.
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+
+      margin: 0 !important; // kills the per-item margin-top
+      padding: 0 !important;
+      width: $nxt-btn !important;
+      height: $nxt-btn !important;
+      min-width: $nxt-btn;
+      line-height: 1 !important;
+
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 17px !important; // was 21 / 19 / 16
+      color: var(--nxt-ink-2) !important;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: background-color var(--nxt-fast) var(--nxt-ease),
+        color var(--nxt-fast) var(--nxt-ease);
+
+      i {
+        line-height: 1;
+        display: block;
+        float: none;
+      }
+
+      &:hover,
+      &:focus,
+      &[aria-expanded="true"] {
+        background: var(--nxt-navy-050) !important;
+        color: var(--nxt-navy-700) !important;
+      }
+
+      &::after {
+        display: none !important; // bootstrap caret
+      }
+    }
+
+    // The flag is content, not a glyph — it needs its own box.
+    &.dropdown-language > a.dropdown-lang-link {
+      width: auto !important;
+      min-width: 0;
+      padding-inline: 7px !important;
+      gap: 5px;
+      font-size: 12px !important;
+      font-weight: 600;
+
+      .nx-lang-flag {
+        float: none !important;
+        margin: 0 !important;
+        width: 19px;
+        height: 19px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(16, 34, 51, 0.12);
+      }
+    }
+  }
+
+  // ---- Notification dot ------------------------------------
+  // Anchored to its own button box rather than floating near it.
+
+  .nx-dropdown-notifications > a .badge,
+  .nx-dropdown-notifications > a.notifications-unseen::after {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    width: 8px;
+    height: 8px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: #e5484d;
+    box-shadow: 0 0 0 2px var(--nxt-surface);
+    font-size: 0;
+    color: transparent;
+  }
+
+  // ---- Identity block --------------------------------------
+  // A hairline before it instead of a border on every icon. This is what
+  // stops the cluster reading as a row of loose boxes.
+
+  .nx-nav-right > ul > li.dropdown-user {
+    margin-inline-start: 8px !important;
+    padding-inline-start: 10px;
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 22px;
+      background: var(--nxt-line);
+    }
+
+    > a {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 9px;
+      overflow: visible !important;
+      padding: 4px 6px 4px 8px !important;
+      margin: 0 !important;
+      border-radius: 10px;
+
+      &:hover {
+        background: var(--nxt-surface-2);
+      }
+
+      .nx-nav-avatar {
+        float: none !important;
+        margin: 0 !important;
+        order: 2;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .nx-user-info {
+        order: 1;
+        margin: 0 !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.25;
+        text-align: end;
+
+        span.user-name {
+          font-size: 13px !important;
+          font-weight: 640;
+          line-height: 1.25 !important;
+          margin: 0 !important;
+          color: var(--nxt-ink) !important;
+        }
+
+        span.user-status {
+          font-size: 11px !important;
+          line-height: 1.25;
+          color: var(--nxt-ink-3) !important;
+        }
+      }
+
+      // Was pinned against a floated avatar; re-anchor for flex order.
+      .avatar-status-online {
+        inset-inline-end: 5px !important;
+        bottom: 3px !important;
+        width: 10px !important;
+        height: 10px !important;
+        border-width: 2px !important;
+      }
+    }
+  }
+
+  // Company logo li, prepended at runtime by the bundle.
+  .navbar-company-logo-li {
+    padding-inline: 6px !important;
+  }
+
+  // ==========================================================
+  // 2. Command bar
+  // ----------------------------------------------------------
+  // Float, width and horizontal margin are LEFT ALONE — they are what
+  // position the form between the left cluster and the icons. Only the
+  // inner geometry is touched, plus a nudge so it centres in the 60px bar.
+  // ==========================================================
+
+  .nx-nav-search {
+    height: 38px;
+    margin-top: 11px; // (60 - 38) / 2
+    margin-bottom: 11px;
+
+    .form-control {
+      height: 38px;
+      padding-inline-start: 36px;
+      // Was 52px, reserved for a duplicate shortcut chip. Frappe's own
+      // placeholder already ends in "(Ctrl + G)", so the theme printed it
+      // twice and the reserved padding truncated the placeholder itself.
+      padding-inline-end: 14px;
+      text-overflow: ellipsis;
+      border-radius: var(--nxt-r);
+    }
+
+    .search-icon {
+      top: 50%;
+      transform: translateY(-50%);
+      inset-inline-start: 12px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .nx-nav-search-close {
+      top: 50%;
+      transform: translateY(-50%);
+      line-height: 1;
+    }
+  }
+
+  // Any hint chip left over from a cached copy of the old script.
+  .nxt-kbd-hint {
+    display: none !important;
+  }
+
+  // ==========================================================
+  // 3. Left cluster — floats preserved, boxes tidied
+  // ==========================================================
+
+  .nx-nav-left {
+    // Its children are floats too, and .navbar-breadcrumbs is not, so the
+    // appended context strip landed on top of the breadcrumb text. Making
+    // this a flex row puts them in sequence. Safe either way: the element
+    // itself keeps `float: left`, so this works whether or not the
+    // .container-fluid flex rule above applied.
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+
+    > * {
+      float: none;
+    }
+
+    .logo,
+    .nxt-context {
+      flex: 0 0 auto;
+    }
+
+    .navbar-breadcrumbs {
+      flex: 0 1 auto;
+    }
+
+    .btn-open-modules,
+    .btn-open-mobile-menu {
+      flex: 0 0 auto;
+      height: 46px;
+      line-height: 46px !important;
+      font-size: 19px;
+      border-radius: 8px;
+      transition: background-color var(--nxt-fast) var(--nxt-ease),
+        color var(--nxt-fast) var(--nxt-ease);
+
+      &:hover {
+        background: var(--nxt-navy-050);
+      }
+    }
+
+    // Was a fixed 180x42 box with an 18px left margin, which is what makes
+    // the logo read as a chip stuck onto the bar rather than part of it.
+    .logo {
+      width: auto;
+      max-width: 190px;
+      height: 46px;
+      margin: 0 4px 0 10px;
+
+      a {
+        position: static;
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+
+      img {
+        max-height: 30px;
+        width: auto;
+        object-fit: contain;
+        display: block;
+      }
+    }
+
+    .navbar-breadcrumbs {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      overflow: hidden;
+
+      // _header.scss pushes this over with `position: relative; left: 75px`,
+      // which moves the breadcrumbs visually but leaves their layout box
+      // where it was. Nothing used to follow them, so the overlap never
+      // showed; the context chips sat straight on top of the document
+      // title. Trade the offset for a real margin so it occupies space.
+      left: 0;
+      right: 0;
+      margin-inline-start: 10px;
+
+      .navbar-nav {
+        align-items: center;
+        flex-wrap: nowrap;
+        min-width: 0;
+        margin-top: 0 !important; // was 11px, fought the flex centring
+        float: none;
+      }
+
+      // A long document title shortens rather than shoving the search box.
+      .navbar-nav > li > a {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 26ch;
+      }
+    }
+
+    // Context chips (environment / company / unsaved).
+    .nxt-context {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-inline-start: 10px;
+      max-width: 40vw;
+      overflow: hidden;
+    }
+  }
+
+  // ==========================================================
+  // 4. Grouped tools menu
+  // ----------------------------------------------------------
+  // Appearance, density and the shortcut sheet fold into one control so
+  // the bar carries two extra icons rather than four.
+  // Theme Settings > Navbar Extras switches or hides this.
+  // ==========================================================
+
+  .nxt-tools-menu {
+    min-width: 226px;
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--nxt-fs-sm);
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: start;
+
+      i {
+        width: 15px;
+        text-align: center;
+        color: var(--nxt-ink-3);
+        flex: 0 0 auto;
+      }
+
+      .nxt-tool-value {
+        margin-inline-start: auto;
+        font-size: 10.5px;
+        font-weight: 620;
+        text-transform: uppercase;
+        letter-spacing: var(--nxt-tracking-caps);
+        color: var(--nxt-ink-3);
+      }
+    }
+  }
+}
+
+// ============================================================
+// 5. RTL
+// ------------------------------------------------------------
+// _rtl.scss flips the floats on the three containers, which still works
+// because those floats were never touched. Only the inner flex line and
+// the chip strip need their direction restored.
+// ============================================================
+
+body.frappe-rtl .nx-navbar {
+  .nx-nav-right > ul {
+    flex-direction: row-reverse;
+  }
+
+  .nx-nav-left .nxt-context {
+    float: right;
+  }
+
+  .nx-nav-right > ul > li.dropdown-user > a .nx-user-info {
+    text-align: start;
+  }
+}
+
+// ============================================================
+// 6. Narrow screens
+// ------------------------------------------------------------
+// All three containers are floats, so if their widths add up to more than
+// the bar, the last one — the search form — wraps onto a second line and
+// falls out of the 60px bar. There is no flex here to absorb the overflow,
+// so the widths have to be budgeted by hand.
+//
+// Budget at each step (padding 24px):
+//   1600  left 795 + search 310 + right 365 = 1470 / 1576   fits
+//   1500  company chip goes            left ~625            fits
+//   1200  context strip goes           left ~346            fits
+//   1024  user name + lang label go    right 256            fits
+//
+// Shed order: company chip, whole context strip, user name, language
+// label, logo width. The search box, the bell and the avatar never go —
+// they are the three things people actually reach for.
+// ============================================================
+
+@media (max-width: 1500px) {
+  // Longest chip first; the environment badge is the one that must stay.
+  .nx-navbar .nx-nav-left .nxt-context .nxt-company-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .nx-navbar .nx-nav-left .nxt-context {
+    display: none;
+  }
+
+  .nx-navbar > .container-fluid > .nx-nav-search {
+    flex-basis: 250px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .nx-navbar .nx-nav-right > ul > li.dropdown-user > a .nx-user-info {
+    display: none !important;
+  }
+
+  .nx-navbar .nx-nav-right > ul > li.dropdown-language > a.dropdown-lang-link {
+    font-size: 0 !important;
+    padding-inline: 8px !important;
+  }
+
+  .nx-navbar > .container-fluid > .nx-nav-search {
+    flex-basis: 210px;
+  }
+}
+
+@media (max-width: 860px) {
+  .nx-navbar .nx-nav-left .logo {
+    max-width: 120px;
+  }
+
+  .nx-navbar > .container-fluid > .nx-nav-search {
+    flex-basis: 170px;
+  }
+}

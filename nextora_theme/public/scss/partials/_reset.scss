@@ -129,7 +129,7 @@ select.form-control {
   display: none !important;
 }
 
-.dv-placeholder {
+.nx-placeholder {
   display: inline-block;
   min-height: 1em;
   vertical-align: middle;
@@ -138,61 +138,61 @@ select.form-control {
   opacity: 0.5;
 }
 
-.dv-placeholder.btn::before {
+.nx-placeholder.btn::before {
   display: inline-block;
   content: "";
 }
 
-.dv-placeholder-xs {
+.nx-placeholder-xs {
   min-height: 0.6em;
 }
 
-.dv-placeholder-sm {
+.nx-placeholder-sm {
   min-height: 0.8em;
 }
 
-.dv-placeholder-lg {
+.nx-placeholder-lg {
   min-height: 1.2em;
 }
 
-.dv-placeholder-glow .dv-placeholder {
-  -webkit-animation: dv-placeholder-glow 2s ease-in-out infinite;
-  animation: dv-placeholder-glow 2s ease-in-out infinite;
+.nx-placeholder-glow .nx-placeholder {
+  -webkit-animation: nx-placeholder-glow 2s ease-in-out infinite;
+  animation: nx-placeholder-glow 2s ease-in-out infinite;
 }
 
 .show-on-mobile {
   display: none;
 }
 
-@-webkit-keyframes dv-placeholder-glow {
+@-webkit-keyframes nx-placeholder-glow {
   50% {
     opacity: 0.2;
   }
 }
 
-@keyframes dv-placeholder-glow {
+@keyframes nx-placeholder-glow {
   50% {
     opacity: 0.2;
   }
 }
 
-.dv-placeholder-wave {
+.nx-placeholder-wave {
   -webkit-mask-image: linear-gradient(130deg, #000 55%, rgba(0, 0, 0, 0.8) 75%, #000 95%);
   mask-image: linear-gradient(130deg, #000 55%, rgba(0, 0, 0, 0.8) 75%, #000 95%);
   -webkit-mask-size: 200% 100%;
   mask-size: 200% 100%;
-  -webkit-animation: dv-placeholder-wave 1s linear infinite;
-  animation: dv-placeholder-wave 1s linear infinite;
+  -webkit-animation: nx-placeholder-wave 1s linear infinite;
+  animation: nx-placeholder-wave 1s linear infinite;
 }
 
-@-webkit-keyframes dv-placeholder-wave {
+@-webkit-keyframes nx-placeholder-wave {
   100% {
     -webkit-mask-position: -200% 0%;
     mask-position: -200% 0%;
   }
 }
 
-@keyframes dv-placeholder-wave {
+@keyframes nx-placeholder-wave {
   100% {
     -webkit-mask-position: -200% 0%;
     mask-position: -200% 0%;

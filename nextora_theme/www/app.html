@@ -4,7 +4,7 @@ By: akshay
 
 -->
 <!DOCTYPE html>
-<html data-theme="{{dark_theme}}" data-theme-mode="{{dark_theme}}" data-dv-theme="{{dark_theme}}" dir={{ layout_direction }} lang="{{ lang }}">
+<html data-theme="{{dark_theme}}" data-theme-mode="{{dark_theme}}" data-nx-theme="{{dark_theme}}" dir={{ layout_direction }} lang="{{ lang }}">
 	<head>
 		<!-- Chrome, Firefox OS and Opera -->
 		<meta name="theme-color" content="#007BFF">
@@ -20,15 +20,28 @@ By: akshay
 		<meta name="apple-mobile-web-app-status-bar-style" content="white">
 		<meta name="mobile-web-app-capable" content="yes">
 		<title>NextoraERP</title>
-		<link rel="shortcut icon" href="{{ theme_settings.favicon or "/assets/nextora_theme/images/datavlue-new-icon-xs.png" }}" type="image/x-icon">
-		<link rel="icon" href="{{ theme_settings.favicon or "/assets/nextora_theme/images/datavlue-new-icon-xs.png" }}" type="image/x-icon">
-		<link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family={{theme_settings.font_family or 'Cairo'}}:300,400,500,600,700,800,900">
-		{% for include in include_css -%}
+		<link rel="shortcut icon" href="{{ theme_settings.favicon or "/assets/nextora_theme/images/nextoratheme-icon-xs.png" }}" type="image/x-icon">
+		<link rel="icon" href="{{ theme_settings.favicon or "/assets/nextora_theme/images/nextoratheme-icon-xs.png" }}" type="image/x-icon">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<!-- Nextora type system: Inter (UI) + IBM Plex Sans Arabic (RTL) + JetBrains Mono (identifiers) -->
+		<link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+		<!-- Font chosen in Theme Settings, only when it is not one of the three
+		     already requested above. Fetching Inter twice costs a round trip. -->
+		{%- set _chosen = theme_settings.font_family or 'Inter' -%}
+		{% if _chosen not in ('Inter', 'IBM Plex Sans Arabic', 'JetBrains Mono') %}
+		<link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family={{_chosen}}:300,400,500,600,700,800,900&display=swap">
+		{% endif %}		{% for include in include_css -%}
 		{{ include_style(include) }}
 		{%- endfor -%}
 		<style>
 			html body {
-				font-family: "{{theme_settings.font_family or 'Cairo'}}";
+				/* The font picked in Theme Settings feeds the type system's own
+				   variable, so every rule that uses var(--nxt-font-ui) follows the
+				   same choice instead of drifting from this declaration. Mono and
+				   Arabic keep their own variables from _nextora-type.scss. */
+				--nxt-font-ui: "{{theme_settings.font_family or 'Inter'}}", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+				font-family: var(--nxt-font-ui);
                 --brand-color: var(--{{theme_color}}_color_style);
                 --primary: var(--{{theme_color}}_color_style);
                 --primary-hover: var(--{{theme_color}}_color_style_hover);
@@ -60,21 +73,21 @@ By: akshay
 			}
 		</style>
 	</head>
-	<body class="full-width dv-theme-{{dark_theme}} {{theme_color_on_navbar}} {{apply_on_menu}} {{apply_on_dashboard}} {{apply_on_workspace}} dv-{{theme_settings.theme_color}}-style {% if(theme_settings.dark_view=='1') %}dv-dark-style{% endif %}"
+	<body class="full-width nx-theme-{{dark_theme}} {{theme_color_on_navbar}} {{apply_on_menu}} {{apply_on_dashboard}} {{apply_on_workspace}} nx-{{theme_settings.theme_color}}-style {% if(theme_settings.dark_view=='1') %}nx-dark-style{% endif %}"
 		  data-theme-color="{{theme_settings.theme_color}}"
 		  data-theme-colorname="{{theme_color}}"
 		  data-close-sub-menu="{{theme_settings.always_close_sub_menu}}"
 		  data-menu-opening-type="{{theme_settings.menu_opening_type}}"
 		  data-hide-language-icon="{{theme_settings.hide_language_icon or 0}}"
 		  data-show-help-icon="{{theme_settings.show_help_icon or 0}}"
-		  data-font-family="{{theme_settings.font_family or 'Cairo'}}">
+		  data-font-family="{{theme_settings.font_family or 'Inter'}}">
         <div class="centered splash">
             <img style="max-width:100px;max-height:100px;" src="{{ theme_settings.loading_image or "/assets/nextora_theme/images/logo-v.png" }}" />
         </div>
-        <div class="dv-app-theme main-section">
+        <div class="nx-app-theme main-section">
             <header id="app-header"></header>
-			<div class="dv-content-overlay"></div>
-            <div class="dv-app-content" id="body"></div>
+			<div class="nx-content-overlay"></div>
+            <div class="nx-app-content" id="body"></div>
             
 			{{ frappe.render_template('templates/side-menu.html', {}) }}
         </div>

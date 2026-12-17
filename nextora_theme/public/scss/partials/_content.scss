@@ -1,13 +1,13 @@
-.dv-app-theme {
+.nx-app-theme {
   background: $body_bg_color;
   margin: 0px;
 
-  .dv-app-content {
+  .nx-app-content {
     padding: 74px 20px 0;
     margin-left: 340px;
   }
 
-  .dv-content-overlay {
+  .nx-content-overlay {
     position: fixed;
     opacity: 0;
     width: 100%;
@@ -23,12 +23,12 @@
   }
 
   &.show-overlay {
-    .dv-content-overlay {
+    .nx-content-overlay {
       z-index: 10;
       opacity: 1;
     }
 
-    .dv-navbar-overlay {
+    .nx-navbar-overlay {
       z-index: 10 $imp;
     }
   }

@@ -1,0 +1,613 @@
+// ============================================================
+// Nextora ERP layer
+// ------------------------------------------------------------
+// Everything in this file exists because of something an ERP user does
+// dozens of times a day and nothing else does:
+//
+//   * posting a document into the wrong site (environment badge)
+//   * losing which company / fiscal year is active (context chip)
+//   * hopping back to the invoice they were on ten minutes ago (recents)
+//   * walking away from a half-typed voucher (unsaved pill)
+//   * scrolling a 400-row report past its own column headers (sticky head)
+//   * reading a status without stopping to think (workflow pills)
+//
+// Components mounted by nextora_theme.erp.js all use the .nxt- prefix and
+// the --nxt-* tokens declared in _nextora-ui.scss, so this file inherits
+// the same palette, radii, shadows and easing. Nothing here restyles a
+// core Frappe class that _nextora-ui already owns.
+//
+// Import order: after _nextora-ui, before _rtl.
+// ============================================================
+
+:root {
+  // Workflow semantics. Deliberately desaturated — a list of forty rows
+  // with forty saturated pills is a Christmas tree, not a worklist.
+  --nxt-st-draft-fg: #6b7684;
+  --nxt-st-draft-bg: #f1f4f7;
+  --nxt-st-open-fg: #1e63b0;
+  --nxt-st-open-bg: #e8f1fb;
+  --nxt-st-ok-fg: #1a7f52;
+  --nxt-st-ok-bg: #e6f4ed;
+  --nxt-st-warn-fg: #96620d;
+  --nxt-st-warn-bg: #fbf1de;
+  --nxt-st-bad-fg: #b4252b;
+  --nxt-st-bad-bg: #fbeaea;
+
+  --nxt-env-h: 22px;
+}
+
+body.nx-dark-style,
+html[data-theme="dark"] body {
+  --nxt-st-draft-fg: #9aa7b5;
+  --nxt-st-draft-bg: rgba(154, 167, 181, 0.14);
+  --nxt-st-open-fg: #74b0ec;
+  --nxt-st-open-bg: rgba(116, 176, 236, 0.15);
+  --nxt-st-ok-fg: #57c48d;
+  --nxt-st-ok-bg: rgba(87, 196, 141, 0.15);
+  --nxt-st-warn-fg: #e0aa53;
+  --nxt-st-warn-bg: rgba(224, 170, 83, 0.15);
+  --nxt-st-bad-fg: #ef7378;
+  --nxt-st-bad-bg: rgba(239, 115, 120, 0.15);
+}
+
+// ============================================================
+// 1. Navbar context strip
+// ------------------------------------------------------------
+// Environment badge, company chip and unsaved pill live to the right of
+// the breadcrumbs. They are status, not navigation, so they read quieter
+// than the crumbs beside them and never take a hover state they can't act on.
+// ============================================================
+
+.nx-navbar .nxt-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: 12px;
+  min-width: 0;
+}
+
+.nxt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--nxt-env-h);
+  max-width: 240px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid transparent;
+  user-select: none;
+
+  i {
+    font-size: 11px;
+    flex: 0 0 auto;
+  }
+
+  .nxt-chip-sep {
+    opacity: 0.45;
+    margin: 0 1px;
+  }
+}
+
+// --- Environment badge -------------------------------------------------
+// The one element on the page allowed to shout. If a user is about to
+// submit a journal entry, "this is not production" has to win over taste.
+
+.nxt-env-badge {
+  letter-spacing: var(--nxt-tracking-caps);
+  text-transform: uppercase;
+  cursor: default;
+
+  &[data-env-tone="dev"] {
+    color: var(--nxt-st-open-fg);
+    background: var(--nxt-st-open-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-open-fg) 28%, transparent);
+  }
+
+  &[data-env-tone="staging"] {
+    color: var(--nxt-st-warn-fg);
+    background: var(--nxt-st-warn-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-warn-fg) 30%, transparent);
+  }
+
+  &[data-env-tone="danger"] {
+    color: #fff;
+    background: var(--nxt-st-bad-fg);
+    border-color: transparent;
+  }
+}
+
+// A hairline across the top of the viewport, so the warning survives even
+// when the navbar is scrolled past on a mobile layout.
+body.nxt-has-env::before {
+  content: "";
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  z-index: 1090;
+  pointer-events: none;
+  background: var(--nxt-st-open-fg);
+}
+
+body.nxt-has-env[data-nxt-env-tone="staging"]::before {
+  background: var(--nxt-st-warn-fg);
+}
+
+body.nxt-has-env[data-nxt-env-tone="danger"]::before {
+  background: var(--nxt-st-bad-fg);
+}
+
+// --- Company / fiscal year chip ---------------------------------------
+
+.nxt-company-chip {
+  color: var(--nxt-ink-2);
+  background: var(--nxt-surface-2);
+  border-color: var(--nxt-line);
+
+  i {
+    color: var(--nxt-ink-3);
+  }
+
+  .nxt-fy {
+    font-family: var(--nxt-font-mono);
+    font-size: 10.5px;
+    color: var(--nxt-ink-3);
+  }
+}
+
+// --- Unsaved pill ------------------------------------------------------
+// Frappe marks the indicator orange; that lives at the far side of the
+// page head and gets missed on a wide monitor. This sits where the eye
+// already is, next to the document name.
+
+.nxt-dirty-pill {
+  color: var(--nxt-st-warn-fg);
+  background: var(--nxt-st-warn-bg);
+  border-color: color-mix(in srgb, var(--nxt-st-warn-fg) 26%, transparent);
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 auto;
+    animation: nxt-pulse 2s var(--nxt-ease) infinite;
+  }
+
+  &:hover {
+    filter: brightness(0.97);
+  }
+}
+
+@keyframes nxt-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+// Context strip is the first thing to go when the window narrows — the
+// breadcrumbs and the command bar matter more.
+@media (max-width: 1400px) {
+  .nx-navbar .nxt-company-chip {
+    max-width: 150px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .nx-navbar .nxt-company-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .nx-navbar .nxt-context {
+    margin-inline-start: 6px;
+  }
+
+  .nx-navbar .nxt-dirty-pill span {
+    display: none;
+  }
+}
+
+// ============================================================
+// 2. Recents & pinned panel
+// ------------------------------------------------------------
+// An ERP session is not linear. You are on a Purchase Invoice, you check
+// the PO, you check the supplier, you come back. Browser history handles
+// that badly because half of it is modals and filters.
+// ============================================================
+
+.nxt-recents-menu {
+  width: 330px;
+  max-width: calc(100vw - 24px);
+  padding: 0 !important;
+  overflow: hidden;
+
+  .nxt-recents-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px 7px;
+    border-bottom: 1px solid var(--nxt-line-soft);
+
+    span {
+      font-size: var(--nxt-fs-micro);
+      font-weight: 640;
+      text-transform: uppercase;
+      letter-spacing: var(--nxt-tracking-caps);
+      color: var(--nxt-ink-3);
+    }
+
+    button {
+      border: 0;
+      background: none;
+      padding: 2px 4px;
+      font-size: 11px;
+      color: var(--nxt-ink-3);
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--nxt-st-bad-fg);
+        background: var(--nxt-st-bad-bg);
+      }
+    }
+  }
+
+  .nxt-recents-list {
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+  }
+
+  .nxt-recents-empty {
+    padding: 26px 16px;
+    text-align: center;
+    color: var(--nxt-ink-3);
+    font-size: var(--nxt-fs-sm);
+  }
+}
+
+.nxt-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: var(--nxt-r-sm);
+  cursor: pointer;
+  transition: background-color var(--nxt-fast) var(--nxt-ease);
+
+  &:hover,
+  &.is-cursor {
+    background: var(--nxt-navy-050);
+  }
+
+  .nxt-recent-icon {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--nxt-surface-2);
+    color: var(--nxt-ink-3);
+    font-size: 11px;
+  }
+
+  .nxt-recent-text {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .nxt-recent-title {
+    display: block;
+    font-size: var(--nxt-fs-sm);
+    font-weight: 570;
+    color: var(--nxt-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Document names are identifiers — mono, so ACC-SINV-0041 and
+  // ACC-SINV-004I are not the same shape.
+  .nxt-recent-title.is-id {
+    font-family: var(--nxt-font-mono);
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .nxt-recent-meta {
+    display: block;
+    font-size: 10.5px;
+    color: var(--nxt-ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nxt-recent-pin {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    padding: 3px 5px;
+    border-radius: 4px;
+    color: var(--nxt-ink-3);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity var(--nxt-fast) var(--nxt-ease),
+      color var(--nxt-fast) var(--nxt-ease);
+
+    &:hover {
+      color: var(--nxt-st-warn-fg);
+      background: var(--nxt-st-warn-bg);
+    }
+  }
+
+  &:hover .nxt-recent-pin,
+  .nxt-recent-pin.is-pinned {
+    opacity: 1;
+  }
+
+  .nxt-recent-pin.is-pinned {
+    color: #e0a53a;
+  }
+}
+
+.nxt-recents-section-label {
+  padding: 8px 10px 4px;
+  font-size: 10px;
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: var(--nxt-tracking-caps);
+  color: var(--nxt-ink-3);
+}
+
+// ============================================================
+// 3. Keyboard shortcut sheet
+// ============================================================
+
+.nxt-keys-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px 28px;
+
+  h6 {
+    font-size: var(--nxt-fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--nxt-tracking-caps);
+    color: var(--nxt-ink-3);
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--nxt-line-soft);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .nxt-key-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    font-size: var(--nxt-fs-sm);
+    color: var(--nxt-ink-2);
+  }
+
+  kbd {
+    font-family: var(--nxt-font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 4px 6px;
+    color: var(--nxt-ink-2);
+    background: var(--nxt-surface-2);
+    border: 1px solid var(--nxt-line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+}
+
+// ============================================================
+// 4. Workflow status pills
+// ------------------------------------------------------------
+// Frappe colours indicators by a `data-indicator`/class name that varies
+// per doctype. Mapping the five outcomes an accountant cares about onto
+// five tones means the meaning is the same on every list in the system.
+// ============================================================
+
+.indicator-pill,
+.list-row-col .indicator-pill,
+.frappe-card .indicator-pill {
+  font-size: 10.5px;
+  font-weight: 620;
+  letter-spacing: 0.015em;
+  border-radius: 5px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+
+  &.gray,
+  &.grey,
+  &.darkgrey {
+    color: var(--nxt-st-draft-fg);
+    background: var(--nxt-st-draft-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-draft-fg) 20%, transparent);
+  }
+
+  &.blue,
+  &.cyan,
+  &.purple {
+    color: var(--nxt-st-open-fg);
+    background: var(--nxt-st-open-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-open-fg) 20%, transparent);
+  }
+
+  &.green,
+  &.light-green {
+    color: var(--nxt-st-ok-fg);
+    background: var(--nxt-st-ok-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-ok-fg) 20%, transparent);
+  }
+
+  &.orange,
+  &.yellow {
+    color: var(--nxt-st-warn-fg);
+    background: var(--nxt-st-warn-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-warn-fg) 20%, transparent);
+  }
+
+  &.red,
+  &.pink {
+    color: var(--nxt-st-bad-fg);
+    background: var(--nxt-st-bad-bg);
+    border-color: color-mix(in srgb, var(--nxt-st-bad-fg) 20%, transparent);
+  }
+}
+
+// Cancelled and overdue are the two states people scan for. Give them a
+// left edge so they're findable without reading.
+.list-row-container:has(.indicator-pill.red) .list-row-col:first-child,
+.list-row-container:has(.indicator-pill.orange) .list-row-col:first-child {
+  position: relative;
+}
+
+// ============================================================
+// 5. Reports and data tables
+// ------------------------------------------------------------
+// A trial balance is 600 rows. Losing the header at row 30 means
+// counting columns by hand.
+// ============================================================
+
+.report-wrapper .dt-header,
+.datatable .dt-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--nxt-surface-2) !important;
+  box-shadow: 0 1px 0 var(--nxt-line);
+}
+
+.datatable .dt-cell--header .dt-cell__content {
+  font-weight: 640;
+  color: var(--nxt-ink-2);
+}
+
+.datatable .dt-row:hover .dt-cell {
+  background: var(--nxt-navy-050) !important;
+}
+
+.datatable .dt-cell--focus {
+  box-shadow: inset 0 0 0 2px var(--primary, var(--nxt-navy-500)) !important;
+  border-radius: 2px;
+}
+
+// Total / subtotal rows carry the answer. Weight them.
+.datatable .dt-row-totalRow .dt-cell,
+.report-wrapper .dt-row-totalRow .dt-cell,
+.list-row-col.total-row,
+.grid-total-row {
+  background: var(--nxt-surface-2) !important;
+  font-weight: 680 !important;
+  color: var(--nxt-ink) !important;
+  border-top: 2px solid var(--nxt-line) !important;
+}
+
+// Tree reports: indentation is the structure, so make the guide visible.
+.datatable .dt-cell__content .dt-tree-node__toggle {
+  color: var(--nxt-ink-3);
+}
+
+// Negative figures read as a problem, not as a minus sign in passing.
+.datatable .dt-cell__content[data-nxt-negative="1"],
+.report-wrapper .text-danger,
+.list-row-col .text-danger {
+  color: var(--nxt-st-bad-fg) !important;
+}
+
+// Filter area of a report is chrome, not content.
+.report-filter-area,
+.filter-section .filter-area {
+  .form-control {
+    height: 30px;
+    font-size: var(--nxt-fs-sm);
+  }
+}
+
+// ============================================================
+// 6. Accessibility
+// ------------------------------------------------------------
+// Data entry in an ERP is a keyboard job. Tabbing through a voucher with
+// no visible focus is the single most common complaint from AP clerks.
+// ============================================================
+
+:focus-visible {
+  outline: 2px solid var(--primary, var(--nxt-navy-500));
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.btn:focus-visible,
+.list-row-container a:focus-visible,
+.side-menu a:focus-visible,
+.nxt-recent-item:focus-visible {
+  outline-offset: 1px;
+}
+
+// Mouse users shouldn't see it; keyboard users must.
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+// ============================================================
+// 7. Empty states
+// ------------------------------------------------------------
+// A new site is mostly empty lists. They should look deliberate rather
+// than broken.
+// ============================================================
+
+.no-result,
+.result-list .no-result,
+.msg-box {
+  color: var(--nxt-ink-3);
+
+  .empty-state-icon,
+  img {
+    opacity: 0.55;
+  }
+
+  p {
+    font-size: var(--nxt-fs-base);
+  }
+}
+
+// ============================================================
+// 8. RTL
+// ============================================================
+
+body.frappe-rtl {
+  .nxt-recents-menu .nxt-recent-title.is-id,
+  .nxt-company-chip .nxt-fy {
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+
+  .nxt-env-badge {
+    letter-spacing: 0;
+  }
+}

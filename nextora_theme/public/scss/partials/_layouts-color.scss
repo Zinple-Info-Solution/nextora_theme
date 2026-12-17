@@ -100,12 +100,12 @@ body.layout-dashboard-color-style {
 }
 
 body.layout-navbar-color-style {
-  .dv-navbar {
+  .nx-navbar {
     background: var(--blue-100);
     border-bottom: 1px solid var(--blue-300);
   }
 
-  .dv-navbar .dv-nav-search .form-control {
+  .nx-navbar .nx-nav-search .form-control {
     border-color: var(--blue-300);
 
     &:focus {

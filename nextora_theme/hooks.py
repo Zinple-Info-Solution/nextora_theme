@@ -12,7 +12,7 @@ app_version = "1.0.0"
 # required_apps = []
 
 website_context = {
-    "favicon": "/assets/nextora_theme/images/datavlue-new-icon-xs.png",
+    "favicon": "/assets/nextora_theme/images/nextoratheme-icon-xs.png",
     "splash_image": "/assets/nextora_theme/images/theme_splash_empty.jpg"
 }
 
@@ -47,7 +47,9 @@ app_include_js = [
     "/assets/nextora_theme/plugins/tooltip/tooltip.js",
     "/assets/nextora_theme/plugins/jquery-fullscreen/jquery.fullscreen.min.js?ver=1",
     "/assets/nextora_theme/plugins/simple-calendar/jquery.simple-calendar.js",
-    "/assets/nextora_theme/js/nextora_theme.app.min.js"
+    "/assets/nextora_theme/js/nextora_theme.app.min.js",
+    "/assets/nextora_theme/js/nextora_theme.enhance.js?ver=" + app_version,
+    "/assets/nextora_theme/js/nextora_theme.erp.js?ver=" + app_version
     # "nextora_theme.bundle.js"
 ]
 email_brand_image = "assets/nextora_theme/images/logo-v.png"
@@ -55,7 +57,7 @@ email_brand_image = "assets/nextora_theme/images/logo-v.png"
 web_include_css = [
     "assets/nextora_theme/plugins/fontawesome/all.min.css",
     "assets/nextora_theme/css/login.css",
-    "assets/nextora_theme/css/dv-login.css?ver=" + app_version
+    "assets/nextora_theme/css/nx-login.css?ver=" + app_version
 ]
 web_include_js = [
     "/assets/nextora_theme/js/nextora_theme.web.min.js?ver=" + app_version

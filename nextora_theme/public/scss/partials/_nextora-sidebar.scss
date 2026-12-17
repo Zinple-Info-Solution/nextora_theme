@@ -1,0 +1,611 @@
+// ============================================================
+// Nextora Sidebar — rail + panel
+// ------------------------------------------------------------
+// THE ALIGNMENT BUG
+//
+// _side-menu.scss positions the three list variants inside .side-menu-items
+// absolutely, each with its own hand-measured offset from the top:
+//
+//     .links-list      top: 115px
+//     .dropdown-list   top: 165px
+//     .shortcuts-list  top: 170px
+//
+// All three sit under the same header (the HOME row, the search box and the
+// tabs), so they should start at the same y. They differ by 55px. Whichever
+// list is showing, at least two of those numbers are wrong — the list either
+// collides with the tabs or leaves a gap under them. Nothing recalculates
+// when the header changes height, so translating a module name to a longer
+// language, or hiding the tabs, moves the header without moving the lists.
+//
+// The fix is to stop measuring. .side-menu-items becomes a flex column: the
+// header, search and tabs sit in normal flow at their natural heights, and
+// whichever list is active takes the remaining space and scrolls. The three
+// magic numbers are then unused, and the panel is correct at any header
+// height in any language.
+//
+// The rail width (80px) and the panel offset (left: 80px) are NOT touched —
+// they are a matched pair in _side-menu.scss and changing one without the
+// other opens a gap.
+//
+// Import order: after _nextora-navbar, before _rtl.
+// ============================================================
+
+$nxt-rail-w: 80px;
+$nxt-tile: 46px;
+
+.side-menu {
+  // ==========================================================
+  // 1. Icon rail
+  // ==========================================================
+
+  .side-menu-icons {
+    border-inline-end: 1px solid var(--nxt-line);
+
+    > ul {
+      margin: 8px 0 16px;
+
+      > li {
+        // Was `margin: 10px 15px`, which makes the gap between tiles (20px)
+        // larger than the gap to the rail edge. One value, applied once.
+        margin: 2px 8px;
+        position: relative;
+      }
+    }
+
+    // ---- Labelled rail (the default) ----------------------
+    &.menu-icons-with-label > ul > li {
+      > a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 2px 7px;
+        border-radius: 10px;
+        transition: background-color var(--nxt-fast) var(--nxt-ease);
+
+        > div {
+          width: $nxt-tile;
+          height: $nxt-tile;
+          line-height: $nxt-tile;
+          font-size: 20px;
+          border-radius: 11px;
+          flex: 0 0 auto;
+        }
+
+        // "Recruitme..." — a single ellipsised line loses the word. Two
+        // clamped lines fit every module name ERPNext ships.
+        > span {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          line-clamp: 2;
+          margin: 0;
+          padding: 0 2px;
+          font-size: 10.5px;
+          font-weight: 560;
+          // Whole pixels, not ems. A 1.25 unitless line-height on 10.5px
+          // gives 13.125px, and a min-height in em rounds differently, so
+          // one-line and two-line tiles ended up 1.1px apart and the rail
+          // pitch went uneven. 13 x 2 == 26 exactly.
+          line-height: 13px;
+          letter-spacing: 0.005em;
+          text-align: center;
+          white-space: normal;
+          overflow: hidden;
+          // Two lines always reserved, so every tile is the same height and
+          // the rail keeps an even rhythm whatever the labels are.
+          min-height: 26px;
+        }
+
+        &:hover > div {
+          border-radius: 11px;
+        }
+      }
+
+      // A marker on the rail edge, so the active module is findable from
+      // the corner of the eye without reading the tiles.
+      &.active::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: -8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 26px;
+        border-radius: 0 3px 3px 0;
+        background: currentColor;
+        opacity: 0.9;
+      }
+
+      &.active > a {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      &.active > a > div {
+        border-radius: 11px;
+      }
+    }
+
+    // ---- Unlabelled rail ----------------------------------
+    &:not(.menu-icons-with-label) > ul > li {
+      margin: 3px 15px;
+
+      > a {
+        width: $nxt-tile + 4px;
+        height: $nxt-tile + 4px;
+        line-height: $nxt-tile + 4px;
+        font-size: 21px;
+        border-radius: 12px;
+      }
+    }
+  }
+
+  // ==========================================================
+  // 2. Panel — flow instead of offsets
+  // ==========================================================
+
+  .side-menu-items {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    // The HOME row and the search box are fixed-height chrome.
+    > ul.list-unstyled:first-child,
+    > .side-menu-search,
+    > .side-menu-tabs {
+      flex: 0 0 auto;
+    }
+
+    // Whichever list is on screen takes what's left. This is what retires
+    // the 115 / 165 / 170px offsets.
+    > ul.links-list,
+    > ul.dropdown-list,
+    > ul.shortcuts-list {
+      position: static;
+      top: auto;
+      right: auto;
+      left: auto;
+      bottom: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      margin: 6px 0 10px;
+      padding: 0 4px;
+    }
+
+    // ---- Header row ---------------------------------------
+    .navigation-divider {
+      padding: 12px 16px 10px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 680;
+      letter-spacing: var(--nxt-tracking-caps);
+      color: var(--nxt-ink-3);
+      border-bottom: 1px solid var(--nxt-line-soft);
+
+      .navigation-divider-module-name {
+        max-width: none;
+        min-width: 0;
+        gap: 7px;
+
+        .sub-menu-icon {
+          top: 0;
+          margin: 0;
+          font-size: 15px;
+          opacity: 1;
+          color: var(--nxt-navy-500);
+          display: inline-flex;
+          align-items: center;
+        }
+      }
+
+      .btn-edit-menu {
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        border-radius: 7px;
+        color: var(--nxt-ink-3);
+        transition: background-color var(--nxt-fast) var(--nxt-ease),
+          color var(--nxt-fast) var(--nxt-ease);
+
+        &:hover {
+          background: var(--nxt-surface-2);
+          color: var(--nxt-ink);
+        }
+      }
+    }
+
+    // ---- Search -------------------------------------------
+    .side-menu-search {
+      padding: 12px 14px 4px;
+
+      .form-control {
+        height: 34px;
+        padding-inline-start: 32px;
+        font-size: var(--nxt-fs-sm);
+        border-radius: 9px;
+        background: var(--nxt-surface-2);
+        border: 1px solid var(--nxt-line);
+
+        &:focus {
+          background: var(--nxt-surface);
+        }
+      }
+
+      // Was pinned with `left: 31px; top: 10px`, which drifts the moment
+      // the field height or the padding changes.
+      i.fa-search {
+        // `inset-inline-start` maps to `left` in LTR, so a `left: auto`
+        // after it wins and throws the icon out of the field. Order matters
+        // here; do not add a physical longhand below this line.
+        inset-inline-start: 26px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 11.5px;
+        pointer-events: none;
+      }
+    }
+
+    // ---- Tabs as a segmented control ----------------------
+    // The stacked-folder look (white fill, three borders, square bottom)
+    // is the single most recognisable stock-Frappe element in the panel.
+    .side-menu-tabs {
+      margin: 10px 14px 0;
+      padding: 0;
+
+      > ul {
+        display: flex;
+        gap: 3px;
+        height: auto;
+        padding: 3px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--nxt-surface-2);
+
+        > li {
+          float: none;
+          flex: 1 1 0;
+          min-width: 0;
+
+          > a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 30px;
+            line-height: 1;
+            padding: 0 8px;
+            border: 0;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--nxt-ink-3);
+            white-space: nowrap;
+
+            > i {
+              font-size: 12px;
+              margin: 0 !important;
+            }
+
+            &:hover {
+              color: var(--nxt-ink);
+            }
+          }
+
+          &.active > a {
+            background: var(--nxt-surface);
+            border: 0;
+            color: var(--nxt-navy-700);
+            box-shadow: var(--nxt-sh-1);
+          }
+        }
+      }
+    }
+
+    // ---- Link rows ----------------------------------------
+    // Selectors here mirror the shape used in _side-menu.scss
+    // (`> ul.dropdown-list > li > a`, three classes and three elements).
+    // The shorter form loses the specificity contest and the stock padding,
+    // border and `display: block` survive — which is what left the group
+    // headers as 52px boxes instead of 32px rows.
+    > ul.links-list > li > a,
+    > ul.shortcuts-list > li > a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      margin: 0 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.35;
+      color: var(--nxt-ink-2);
+      white-space: normal;
+      transition: background-color var(--nxt-fast) var(--nxt-ease),
+        color var(--nxt-fast) var(--nxt-ease);
+
+      &:hover {
+        background: var(--nxt-navy-050);
+        color: var(--nxt-navy-700);
+      }
+    }
+
+    > ul.links-list > li.active > a,
+    > ul.shortcuts-list > li.active > a {
+      background: var(--nxt-navy-050);
+      color: var(--nxt-navy-900);
+      font-weight: 640;
+    }
+
+    > ul.shortcuts-list > li > a .far.fa-external-link-alt {
+      margin-inline-start: auto;
+      float: none;
+      font-size: 11px;
+      opacity: 0.5;
+    }
+
+    // ---- Collapsible module groups ------------------------
+    > ul.dropdown-list > li > a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      margin: 0 10px 4px;
+      padding: 7px 10px;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 660;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: var(--nxt-tracking-caps);
+      color: var(--nxt-ink-3);
+      transition: background-color var(--nxt-fast) var(--nxt-ease),
+        color var(--nxt-fast) var(--nxt-ease);
+
+      .sub-menu-arrow {
+        float: none;
+        margin: 0 0 0 auto;
+        font-size: 13px;
+        color: inherit;
+        opacity: 0.7;
+        transition: transform var(--nxt-slow) var(--nxt-ease);
+      }
+
+      &:hover {
+        background: var(--nxt-surface-2);
+        color: var(--nxt-ink);
+        border-color: transparent;
+      }
+    }
+
+    // _side-menu.scss paints the open group with `background: var(--primary);
+    // color: #fff`. _nextora-ui.scss later resets the background but not the
+    // colour, leaving white text on a white row — the open group's name was
+    // invisible. Set both here so they cannot drift apart again.
+    > ul.dropdown-list > li.active > a {
+      background: var(--nxt-navy-050);
+      border-color: transparent;
+      color: var(--nxt-navy-900);
+
+      .sub-menu-arrow {
+        color: inherit;
+        opacity: 1;
+        transform: rotate(180deg);
+      }
+    }
+
+    // Child links indent off a guide rail rather than a bare margin, so the
+    // nesting stays legible when a group is long.
+    > ul.dropdown-list > li > ul {
+      margin: 2px 0 8px 24px;
+      padding-inline-start: 12px;
+      border-inline-start: 1px solid var(--nxt-line-soft);
+
+      > li > a {
+        display: flex;
+        align-items: center;
+        min-height: 29px;
+        margin: 0 10px 0 0;
+        padding: 5px 9px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 520;
+        text-transform: none;
+        letter-spacing: 0;
+        line-height: 1.35;
+        color: var(--nxt-ink-2);
+        white-space: normal;
+
+        &:hover {
+          background: var(--nxt-navy-050);
+          color: var(--nxt-navy-700);
+        }
+      }
+
+      > li.active > a {
+        background: var(--nxt-navy-050);
+        color: var(--nxt-navy-900);
+        font-weight: 640;
+      }
+    }
+  }
+
+  // ==========================================================
+  // 3. Scrollbars
+  // ----------------------------------------------------------
+  // The lists scroll natively now, so they need to look deliberate.
+  // ==========================================================
+
+  .side-menu-items > ul[class*="-list"],
+  .side-menu-icons > ul {
+    scrollbar-width: thin;
+    scrollbar-color: var(--nxt-line) transparent;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--nxt-line);
+      border-radius: 3px;
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+      background: var(--nxt-ink-3);
+    }
+  }
+}
+
+// ============================================================
+// 4. RTL
+// ============================================================
+
+body.frappe-rtl .side-menu {
+  .side-menu-items .side-menu-search i.fa-search {
+    left: auto;
+    right: 26px;
+  }
+
+  .side-menu-icons.menu-icons-with-label > ul > li.active::before {
+    border-radius: 3px 0 0 3px;
+  }
+}
+
+// ============================================================
+// 5. Geometry — one source of truth
+// ------------------------------------------------------------
+// The rail (80px), the panel (260px), the menu (340px) and the content
+// margin (340px / 80px collapsed) were four hard-coded numbers in four
+// partials. Any app that widened the rail (thameen_erp does, for Arabic
+// labels) had to patch each one, and missing one clipped the panel: the
+// 340px .side-menu has overflow: hidden, so a 150px rail left the 260px
+// panel only 190px — search box and the Shortcuts tab cut off.
+//
+// Everything now derives from two custom properties. To change the rail,
+// set --nx-rail-w on body; nothing else needs touching.
+// ============================================================
+
+body {
+  --nx-rail-w: 80px;
+  --nx-panel-w: 260px;
+  --nx-menu-w: calc(var(--nx-rail-w) + var(--nx-panel-w));
+}
+
+.side-menu {
+  width: var(--nx-menu-w);
+
+  .modules-menu {
+    width: var(--nx-menu-w);
+  }
+
+  .side-menu-icons {
+    width: var(--nx-rail-w);
+  }
+
+  .side-menu-items {
+    width: var(--nx-panel-w);
+    left: var(--nx-rail-w);
+  }
+}
+
+.nx-app-theme .nx-app-content {
+  margin-left: var(--nx-menu-w);
+}
+
+body.hide-main-menu {
+  .side-menu {
+    width: var(--nx-rail-w);
+  }
+
+  .nx-app-theme .nx-app-content {
+    margin-left: var(--nx-rail-w);
+  }
+}
+
+body.frappe-rtl {
+  .side-menu .side-menu-items {
+    left: auto;
+    right: var(--nx-rail-w);
+  }
+
+  .nx-app-theme .nx-app-content {
+    margin-left: 0 !important;
+    margin-right: var(--nx-menu-w);
+  }
+
+  &.hide-main-menu .nx-app-theme .nx-app-content {
+    margin-right: var(--nx-rail-w) !important;
+  }
+}
+
+// Below 1028px the menu is off-canvas; _mobile.scss zeroes the margin.
+@media (max-width: 1028px) {
+  .nx-app-theme .nx-app-content,
+  body.hide-main-menu .nx-app-theme .nx-app-content,
+  body.frappe-rtl .nx-app-theme .nx-app-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+// ============================================================
+// 6. Coloured rail (Theme Settings > Apply on Menu)
+// ------------------------------------------------------------
+// _nextora-ui.scss loads after _layouts-color.scss and repaints the rail
+// items navy-on-light, which on the blue rail gives dark icons and an
+// active label that fades into its tile. Restore white-on-colour.
+// ============================================================
+
+body.layout-menu-color-style .side-menu .side-menu-icons {
+  > ul > li > a {
+    color: #fff !important;
+
+    // _side-menu.scss gives the labelled tile its own navy colour.
+    > div {
+      color: inherit;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #fff !important;
+    }
+  }
+
+  > ul > li.active > a {
+    background: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
+    color: #fff !important;
+  }
+
+  &.menu-icons-with-label > ul > li.active > a > div {
+    background: #fff;
+    color: var(--primary);
+  }
+
+  &.menu-icons-with-label > ul > li.active::before {
+    background: #fff;
+  }
+}
+
+// ============================================================
+// 7. Workspace spacer
+// ------------------------------------------------------------
+// The card treatment in _nextora-ui.scss targets every .widget, and a
+// spacer block is a .widget — it rendered as an empty rounded bar
+// between "Your Shortcuts" and "Settings".
+// ============================================================
+
+.widget.spacer,
+.widget.spacer:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}

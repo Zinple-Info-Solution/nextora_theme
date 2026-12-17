@@ -23,7 +23,7 @@
   --nx-ease: cubic-bezier(.22, .61, .36, 1);
 }
 
-body.dv-dark-style,
+body.nx-dark-style,
 html[data-theme="dark"] {
   --nx-glass-bg: rgba(17, 24, 39, 0.66);
   --nx-glass-border: rgba(255, 255, 255, 0.07);
@@ -35,7 +35,7 @@ html[data-theme="dark"] {
 }
 
 // ---------- Ambient canvas: faint aurora behind everything ----------
-.dv-app-theme .dv-app-content {
+.nx-app-theme .nx-app-content {
   position: relative;
 
   &::before {
@@ -70,7 +70,7 @@ a {
 }
 
 // ---------- Glass navbar ----------
-.dv-navbar {
+.nx-navbar {
   background: var(--nx-glass-bg) !important;
   backdrop-filter: blur(16px) saturate(1.5);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
