@@ -175,57 +175,73 @@
         if (frappe.is_app_loaded)
             return;
 
-        let AppLogoVM = new Vue({
-            el: '#nextoratheme-app-logo',
-            delimiters: ["[[", "]]"],
-            data: {
-                logo_path: '',
-                logo_class: '',
-                user: {},
-            },
-            methods: {
-                get_company_logo: function () {
-                    const $this = this;
+        // The "new layout" navbar renders #nextoratheme-app-logo asynchronously
+        // (it's part of the app.min.js bundle's own Vue component tree), so it
+        // isn't always in the DOM yet by the time this "app-loaded" handler
+        // runs. Mounting directly here races that render and silently fails
+        // ("Cannot find element: #nextoratheme-app-logo") with no retry, which
+        // leaves the logo permanently blank. Wait for the element to actually
+        // exist before mounting onto it.
+        (function mountAppLogoWhenReady(attemptsLeft) {
+            if (!document.querySelector('#nextoratheme-app-logo')) {
+                if (attemptsLeft > 0) {
+                    setTimeout(() => mountAppLogoWhenReady(attemptsLeft - 1), 100);
+                }
+                return;
+            }
+
+            let AppLogoVM = new Vue({
+                el: '#nextoratheme-app-logo',
+                delimiters: ["[[", "]]"],
+                data: {
+                    logo_path: '',
+                    logo_class: '',
+                    user: {},
+                },
+                methods: {
+                    get_company_logo: function () {
+                        const $this = this;
+                        let logo = 'nextoratheme-logo.png';
+                        if ($('html').attr('data-theme-mode') == 'dark') {
+                            logo = 'nextoratheme-logo-light.svg';
+                        }
+                        frappe.call({
+                            type: 'POST',
+                            method: 'nextora_theme.api.get_company_logo',
+                            args: {},
+                            callback: async function (response) {
+                                if (response.message && response.message.length) {
+                                    $this.logo_path = response.message;
+                                    $this.logo_class = 'has-company-logo';
+                                } else {
+                                    $this.logo_class = '';
+                                    $this.logo_path = `/assets/nextora_theme/images/${logo}`;
+                                }
+                            }
+                        });
+                    }
+                },
+                async mounted() {
                     let logo = 'nextoratheme-logo.png';
                     if ($('html').attr('data-theme-mode') == 'dark') {
                         logo = 'nextoratheme-logo-light.svg';
                     }
-                    frappe.call({
-                        type: 'POST',
-                        method: 'nextora_theme.api.get_company_logo',
-                        args: {},
-                        callback: async function (response) {
-                            if (response.message && response.message.length) {
-                                $this.logo_path = response.message;
-                                $this.logo_class = 'has-company-logo';
-                            } else {
-                                $this.logo_class = '';
-                                $this.logo_path = `/assets/nextora_theme/images/${logo}`;
-                            }
-                        }
-                    });
-                }
-            },
-            async mounted() {
-                let logo = 'nextoratheme-logo.png';
-                if ($('html').attr('data-theme-mode') == 'dark') {
-                    logo = 'nextoratheme-logo-light.svg';
-                }
-                if (frappe.theme_settings && frappe.theme_settings.theme_logo && frappe.theme_settings.theme_logo.length) {
-                    this.logo_path = frappe.theme_settings.theme_logo;
-                    this.logo_class = 'has-company-logo';
+                    if (frappe.theme_settings && frappe.theme_settings.theme_logo && frappe.theme_settings.theme_logo.length) {
+                        this.logo_path = frappe.theme_settings.theme_logo;
+                        this.logo_class = 'has-company-logo';
 
-                }
+                    }
 
-                // else {
-                //     this.logo_class = '';
-                //     this.logo_path = `/assets/nextora_theme_15/images/${logo}`;
-                // }
-            },
-            created: function () {
-                this.user = frappe.get_cookies();
-            }
-        });
+                    // else {
+                    //     this.logo_class = '';
+                    //     this.logo_path = `/assets/nextora_theme_15/images/${logo}`;
+                    // }
+                },
+                created: function () {
+                    this.user = frappe.get_cookies();
+                }
+            });
+        })(40); // ~4s of retrying at 100ms, generous for a navbar render
 
         new Vue({
             el: '#header-navbar-user',
